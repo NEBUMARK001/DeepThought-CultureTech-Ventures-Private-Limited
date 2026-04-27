@@ -1,0 +1,260 @@
+nodes:
+  - id: START
+    type: start
+    text: "Good evening. Let's take a moment to look at your day."
+    target: A1_OPEN
+
+  - id: A1_OPEN
+    type: question
+    text: "How would you describe the general momentum of your day?"
+    options:
+      - text: "Smooth, things generally went my way"
+        value: "smooth"
+      - text: "Productive, I got done what I wanted"
+        value: "productive"
+      - text: "Bumpy, faced unexpected friction"
+        value: "bumpy"
+      - text: "Heavy, felt like I was pushing a boulder"
+        value: "heavy"
+    target: A1_D1
+
+  - id: A1_D1
+    type: decision
+    rules:
+      - condition: "answer in ['smooth', 'productive']"
+        target: A1_Q_AGENCY_HIGH
+      - condition: "answer in ['bumpy', 'heavy']"
+        target: A1_Q_AGENCY_LOW
+
+  - id: A1_Q_AGENCY_HIGH
+    type: question
+    text: "You said things felt '{A1_OPEN.answer}'. When you hit a win today, how much of it was your own making?"
+    options:
+      - text: "Mostly me—I prepared well and drove it to completion"
+        value: "me"
+        signal: "axis1:internal"
+      - text: "I leveraged the people around me effectively"
+        value: "leveraged"
+        signal: "axis1:internal"
+      - text: "The environment was just favorable today"
+        value: "environment"
+        signal: "axis1:external"
+      - text: "Someone else paved the way for me"
+        value: "someone"
+        signal: "axis1:external"
+    target: A1_D2
+
+  - id: A1_Q_AGENCY_LOW
+    type: question
+    text: "You mentioned the day was '{A1_OPEN.answer}'. When you hit your biggest roadblock today, what was your first instinct?"
+    options:
+      - text: "Figure out what I could control in that exact moment"
+        value: "control"
+        signal: "axis1:internal"
+      - text: "Find a workaround, even if it wasn't perfect"
+        value: "workaround"
+        signal: "axis1:internal"
+      - text: "Wait for someone else to step in or clarify"
+        value: "wait"
+        signal: "axis1:external"
+      - text: "Feel stuck because the process or system is broken"
+        value: "stuck"
+        signal: "axis1:external"
+    target: A1_D2
+
+  - id: A1_D2
+    type: decision
+    rules:
+      - condition: "signals.axis1.internal >= signals.axis1.external"
+        target: A1_R_INT
+      - condition: "signals.axis1.internal < signals.axis1.external"
+        target: A1_R_EXT
+
+  - id: A1_R_INT
+    type: reflection
+    text: "You see your own hand in what happened today. Whether things went well or poorly, you recognize your agency. That’s the foundation of an internal locus of control."
+    target: BRIDGE_1_2
+
+  - id: A1_R_EXT
+    type: reflection
+    text: "A day like today pulls attention outward—to what the system or others did or didn't do. That's a natural response. But notice how waiting for perfect conditions surrenders your power to them."
+    target: BRIDGE_1_2
+
+  - id: BRIDGE_1_2
+    type: bridge
+    text: "Now let's shift focus from how you navigated challenges to how you interacted with the people around you."
+    target: A2_OPEN
+
+  - id: A2_OPEN
+    type: question
+    text: "Think about an interaction today where expectations weren't completely met. Where did your mind go first?"
+    options:
+      - text: "I wondered why they didn't deliver what I needed"
+        value: "why_not_deliver"
+        signal: "axis2:entitlement"
+      - text: "I felt frustrated that I have to do everything myself"
+        value: "frustrated_alone"
+        signal: "axis2:entitlement"
+      - text: "I considered if I was clear enough in what I asked"
+        value: "clear_enough"
+        signal: "axis2:contribution"
+      - text: "I stepped in to help close the gap without complaining"
+        value: "step_in"
+        signal: "axis2:contribution"
+    target: A2_D1
+
+  - id: A2_D1
+    type: decision
+    rules:
+      - condition: "answer in ['why_not_deliver', 'frustrated_alone']"
+        target: A2_Q_ENTITLE
+      - condition: "answer in ['clear_enough', 'step_in']"
+        target: A2_Q_CONTRIB
+
+  - id: A2_Q_ENTITLE
+    type: question
+    text: "It's easy to feel let down. When you think about your broader role right now, what feels most true?"
+    options:
+      - text: "I give more than I get recognized for"
+        value: "unrecognized"
+        signal: "axis2:entitlement"
+      - text: "I'm expected to fix problems I didn't create"
+        value: "fix_others"
+        signal: "axis2:entitlement"
+      - text: "I try to make things easier for the next person in the chain"
+        value: "make_easier"
+        signal: "axis2:contribution"
+      - text: "I am actively looking for ways to elevate the standard of the team"
+        value: "elevate"
+        signal: "axis2:contribution"
+    target: A2_D2
+
+  - id: A2_Q_CONTRIB
+    type: question
+    text: "It sounds like you took ownership of the gap. When you do that, what is your primary motivation?"
+    options:
+      - text: "Because if I don't, nobody else will, and I'll look bad"
+        value: "look_bad"
+        signal: "axis2:entitlement"
+      - text: "Because I want to be recognized as the reliable one"
+        value: "reliable_recognition"
+        signal: "axis2:entitlement"
+      - text: "Because smoothing out the process helps everyone move faster"
+        value: "smooth_process"
+        signal: "axis2:contribution"
+      - text: "Because I want the team to succeed, regardless of who gets credit"
+        value: "team_success"
+        signal: "axis2:contribution"
+    target: A2_D2
+
+  - id: A2_D2
+    type: decision
+    rules:
+      - condition: "signals.axis2.contribution >= signals.axis2.entitlement"
+        target: A2_R_CONTRIB
+      - condition: "signals.axis2.contribution < signals.axis2.entitlement"
+        target: A2_R_ENTITLE
+
+  - id: A2_R_CONTRIB
+    type: reflection
+    text: "You are operating from a place of contribution. You are looking at what you can give to the system, rather than what the system owes you. This discretionary effort builds deep organizational trust."
+    target: BRIDGE_2_3
+
+  - id: A2_R_ENTITLE
+    type: reflection
+    text: "You’re feeling a gap between what you give and what you get. It’s exhausting to constantly measure fairness. Consider an experiment tomorrow: what if you focused entirely on the work itself, rather than who is noticing it?"
+    target: BRIDGE_2_3
+
+  - id: BRIDGE_2_3
+    type: bridge
+    text: "Finally, let's zoom out from your specific tasks and look at the wider context of your work."
+    target: A3_OPEN
+
+  - id: A3_OPEN
+    type: question
+    text: "When you felt the most stress or pressure today, who was at the center of that feeling?"
+    options:
+      - text: "Me—I was worried about my own performance or bandwidth"
+        value: "me"
+        signal: "axis3:self"
+      - text: "My immediate team—I was worried about us dropping the ball"
+        value: "team"
+        signal: "axis3:altro"
+      - text: "A specific colleague who was struggling"
+        value: "colleague"
+        signal: "axis3:altro"
+      - text: "The customer or end-user we are ultimately serving"
+        value: "customer"
+        signal: "axis3:altro"
+    target: A3_D1
+
+  - id: A3_D1
+    type: decision
+    rules:
+      - condition: "answer == 'me'"
+        target: A3_Q_SELF
+      - condition: "answer in ['team', 'colleague', 'customer']"
+        target: A3_Q_ALTRO
+
+  - id: A3_Q_SELF
+    type: question
+    text: "Focusing on our own survival is the default human response to stress. When you look back at that stressful moment now, how does it look from a wider angle?"
+    options:
+      - text: "Honestly, it still feels like my problem alone"
+        value: "my_problem"
+        signal: "axis3:self"
+      - text: "I feel isolated because others don't seem to see my stress"
+        value: "isolated"
+        signal: "axis3:self"
+      - text: "I realize others are dealing with the exact same pressures"
+        value: "others_same"
+        signal: "axis3:altro"
+      - text: "It feels much smaller when I think about the bigger picture"
+        value: "smaller"
+        signal: "axis3:altro"
+    target: A3_D2
+
+  - id: A3_Q_ALTRO
+    type: question
+    text: "You naturally widened your concern beyond yourself. How did that wider perspective affect your ability to handle the pressure?"
+    options:
+      - text: "It actually added to my burden because I felt responsible for them too"
+        value: "added_burden"
+        signal: "axis3:self"
+      - text: "It made me resentful that I seem to care more than others do"
+        value: "resentful"
+        signal: "axis3:self"
+      - text: "It helped me prioritize what actually mattered over what was just urgent"
+        value: "prioritize"
+        signal: "axis3:altro"
+      - text: "It gave me a sense of purpose that made the stress manageable"
+        value: "purpose"
+        signal: "axis3:altro"
+    target: A3_D2
+
+  - id: A3_D2
+    type: decision
+    rules:
+      - condition: "signals.axis3.altro >= signals.axis3.self"
+        target: A3_R_ALTRO
+      - condition: "signals.axis3.altro < signals.axis3.self"
+        target: A3_R_SELF
+
+  - id: A3_R_ALTRO
+    type: reflection
+    text: "You have a wide radius of concern. By connecting your challenges to the broader team or mission, you transform personal stress into shared purpose. That is the essence of self-transcendence."
+    target: SUMMARY
+
+  - id: A3_R_SELF
+    type: reflection
+    text: "When stress hits, your world shrinks to the size of your own worries. That's a protective instinct. Tomorrow, when pressure mounts, try intentionally asking: 'How is this affecting the person next to me?'"
+    target: SUMMARY
+
+  - id: SUMMARY
+    type: summary
+    text: "Let's summarize. Today, you operated with a predominantly {axis1.dominant} locus of control, an orientation of {axis2.dominant}, and a {axis3.dominant} radius of concern.\n\nRemember: these aren't fixed traits. They are choices you make, moment by moment. See you tomorrow."
+    target: END
+
+  - id: END
+    type: end
+    text: "Session Complete."
